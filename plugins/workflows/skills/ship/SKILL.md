@@ -105,8 +105,23 @@ git diff $(git merge-base <default> HEAD)
 - **In Claude Code:** run the `code-review` skill at `low` for a low-risk change, `medium` for
   medium, and `high` for high. For a change touching authentication, user input, or secrets, also
   run `security-review`.
+  For medium and high risk, also get a second opinion from a different model, as described below.
 - **Elsewhere:** give a separate agent session, or a subagent, only the diff, the acceptance
   criteria, and the rules below.
+
+**Second opinion (Claude Code, medium and high risk).** If the `codex` CLI is installed, run it once,
+in the background or with a 10-minute timeout. Mark new files with `git add -N` first, because the
+review skips untracked files:
+
+```bash
+git add -N <new files>
+codex review -c 'sandbox_mode="read-only"' --base <default> </dev/null 2>/dev/null
+```
+
+This sends code to OpenAI, so in an employer's repository ask the user first. Treat its findings as
+claims to check against the code, then merge them with the first review's under the rules below. Don't
+run it again in later rounds. If it is missing or fails (signed out, usage limit), carry on and say so
+under **Review** in the PR.
 
 Rules for the reviewer and for acting on what it finds:
 
